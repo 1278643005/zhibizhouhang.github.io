@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>八年级1班期末考试成绩查询系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        h1 i {
+            font-size: 2rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .query-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .query-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .form-group {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #333;
+            text-align: left;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 1.2rem;
+        }
+        
+        .input-with-icon input {
+            width: 100%;
+            padding: 16px 20px 16px 55px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .input-with-icon input:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+        }
+        
+        .query-btn {
+            background: linear-gradient(135deg, #34a853, #0d9d58);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .query-btn:hover {
+            background: linear-gradient(135deg, #2e8b47, #0c7c3e);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(52, 168, 83, 0.2);
+        }
+        
+        .result-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: none;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        
+        .student-info h2 {
+            font-size: 1.8rem;
+            color: #1a73e8;
+        }
+        
+        .student-id {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .rank-badges {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .rank-badge {
+            background: linear-gradient(135deg, #fbbc04, #ea8600);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .rank-badge.school {
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+        }
+        
+        .rank-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .rank-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+        
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .score-card {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 4px solid #1a73e8;
+        }
+        
+        .score-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+        }
+        
+        .score-card.top-subject {
+            border-left-color: #34a853;
+            background-color: #f0f9f1;
+        }
+        
+        .score-card.low-subject {
+            border-left-color: #ea4335;
+            background-color: #fef0ef;
+        }
+        
+        .subject-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .score-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1a73e8;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .score-card.top-subject .score-value {
+            color: #34a853;
+        }
+        
+        .score-card.low-subject .score-value {
+            color: #ea4335;
+        }
+        
+        .score-grade {
+            text-align: center;
+            font-weight: 600;
+            color: #666;
+            padding: 5px 10px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            display: inline-block;
+            margin: 0 auto;
+        }
+        
+        .total-score-section {
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .total-label {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        
+        .total-value {
+            font-size: 3rem;
+            font-weight: 800;
+        }
+        
+        .score-summary {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .error-message {
+            background-color: #fef0ef;
+            border: 1px solid #fad2cf;
+            color: #d93025;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        .error-message i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .tips {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #fbbc04;
+        }
+        
+        .tips h3 {
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tips ul {
+            padding-left: 20px;
+            color: #666;
+        }
+        
+        .tips li {
+            margin-bottom: 8px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .rank-badges {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .scores-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+            
+            .score-value {
+                font-size: 1.8rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .scores-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .rank-badges {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-search"></i> 八年级1班期末考试成绩查询系统</h1>
+            <p class="subtitle">（八年级）（鄂城区）2026年1月期末考</p>
+            <p class="subtitle">请输入学生准考证号查询考试成绩</p>
+        </header>
+        
+        <div class="query-section">
+            <div class="query-form">
+                <div class="form-group">
+                    <label for="examIdInput">准考证号</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="examIdInput" placeholder="请输入8位准考证号，如：79479328" maxlength="8">
+                    </div>
+                </div>
+                
+                <button class="query-btn" id="queryBtn">
+                    <i class="fas fa-search"></i> 查询成绩
+                </button>
+            </div>
+        </div>
+        
+        <div class="error-message" id="errorMessage">
+            <i class="fas fa-exclamation-circle"></i>
+            <p id="errorText">准考证号不存在，请检查后重新输入</p>
+        </div>
+        
+        <div class="result-section" id="resultSection">
+            <div class="result-header">
+                <div class="student-info">
+                    <h2 id="studentName">王文俊</h2>
+                    <div class="student-id">准考证号: <span id="examIdDisplay">79479328</span></div>
+                </div>
+                
+                <div class="rank-badges">
+                    <div class="rank-badge">
+                        <div class="rank-label">班级排名</div>
+                        <div class="rank-value" id="classRank">1</div>
+                    </div>
+                    
+                    <div class="rank-badge school">
+                        <div class="rank-label">校级排名</div>
+                        <div class="rank-value" id="schoolRank">17</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scores-grid" id="scoresGrid">
+                <!-- 各科成绩将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="total-score-section">
+                <div class="total-label">总分成绩</div>
+                <div class="total-value" id="totalScore">563.5</div>
+                <div class="score-summary">
+                    <div>科目数: <span id="subjectCount">8</span></div>
+                    <div>最高分: <span id="highestScore">112.5</span> (数学)</div>
+                    <div>平均分: <span id="averageScore">70.4</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tips">
+            <h3><i class="fas fa-lightbulb"></i> 查询提示</h3>
+            <ul>
+                <li>请输入8位准考证号进行查询（准考证号示例：79479328、79479329）</li>
+                <li>如果忘记准考证号，请联系班主任老师获取</li>
+                <li>班级排名是指该生在班级内的总分排名</li>
+                <li>校级排名是指该生在全年级的总分排名</li>
+                <li>各科成绩后的标注表示该科目是学生的优势科目或需要提高的科目</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>鄂城区2026年1月期末考试 - 八年级1班成绩查询系统</p>
+            <p>数据来源：班级全学科成绩简表 | 仅供家长查询使用</p>
+        </footer>
+    </div>
+
+    <script>
+        // 学生数据 - 从提供的Excel数据中提取，包含准考证号
+        const studentsData = [
+            { examId: "79479328", name: "王文俊", scores: { "语文": 101.0, "数学": 112.5, "英语": 84.5, "物理": 69.0, "生物": 43.0, "政治": 54.0, "历史": 53.5, "地理": 46.0 }, total: 563.5, classRank: 1, schoolRank: 17 },
+            { examId: "79479329", name: "吴梦晗", scores: { "语文": 107.5, "数学": 112.0, "英语": 83.5, "物理": 64.0, "生物": 46.0, "政治": 55.0, "历史": 51.5, "地理": 43.0 }, total: 562.5, classRank: 2, schoolRank: 18 },
+            { examId: "79479326", name: "周文优", scores: { "语文": 100.0, "数学": 110.0, "英语": 80.5, "物理": 63.0, "生物": 48.0, "政治": 50.0, "历史": 55.0, "地理": 46.0 }, total: 552.5, classRank: 3, schoolRank: 23 },
+            { examId: "79479342", name: "彭筱彤", scores: { "语文": 100.5, "数学": 107.0, "英语": 81.5, "物理": 62.0, "生物": 44.0, "政治": 50.0, "历史": 56.0, "地理": 50.0 }, total: 551.0, classRank: 4, schoolRank: 25 },
+            { examId: "79479331", name: "庄智杰", scores: { "语文": 96.5, "数学": 115.0, "英语": 77.5, "物理": 63.0, "生物": 48.0, "政治": 50.0, "历史": 49.5, "地理": 48.0 }, total: 547.5, classRank: 5, schoolRank: 30 },
+            { examId: "79479332", name: "万子伦", scores: { "语文": 89.5, "数学": 113.0, "英语": 81.5, "物理": 66.0, "生物": 45.0, "政治": 52.0, "历史": 52.0, "地理": 44.0 }, total: 543.0, classRank: 6, schoolRank: 35 },
+            { examId: "79479336", name: "杨雨泽", scores: { "语文": 96.0, "数学": 111.0, "英语": 81.5, "物理": 64.0, "生物": 43.0, "政治": 50.0, "历史": 48.0, "地理": 39.0 }, total: 532.5, classRank: 7, schoolRank: 45 },
+            { examId: "79479335", name: "吴世杰", scores: { "语文": 94.5, "数学": 105.0, "英语": 76.5, "物理": 60.0, "生物": 47.0, "政治": 50.0, "历史": 52.5, "地理": 44.0 }, total: 529.5, classRank: 8, schoolRank: 49 },
+            { examId: "79479334", name: "陈莹", scores: { "语文": 97.0, "数学": 105.0, "英语": 78.0, "物理": 61.0, "生物": 41.0, "政治": 52.0, "历史": 46.0, "地理": 39.0 }, total: 519.0, classRank: 9, schoolRank: 64 },
+            { examId: "79479340", name: "余承诺", scores: { "语文": 100.0, "数学": 109.5, "英语": 74.0, "物理": 46.0, "生物": 41.0, "政治": 42.0, "历史": 46.0, "地理": 48.0 }, total: 506.5, classRank: 10, schoolRank: 77 },
+            { examId: "79479343", name: "余辰熙", scores: { "语文": 95.0, "数学": 112.0, "英语": 77.0, "物理": 64.0, "生物": 39.0, "政治": 42.0, "历史": 39.5, "地理": 35.0 }, total: 503.5, classRank: 11, schoolRank: 80 },
+            { examId: "79484287", name: "王娜", scores: { "语文": 96.5, "数学": 101.0, "英语": 73.5, "物理": 57.0, "生物": 45.0, "政治": 51.0, "历史": 42.0, "地理": 36.0 }, total: 502.0, classRank: 12, schoolRank: 82 },
+            { examId: "79484286", name: "邹心怡", scores: { "语文": 94.0, "数学": 108.0, "英语": 61.5, "物理": 51.0, "生物": 45.0, "政治": 48.0, "历史": 47.5, "地理": 46.0 }, total: 501.0, classRank: 13, schoolRank: 84 },
+            { examId: "79484285", name: "王语欣", scores: { "语文": 95.0, "数学": 102.0, "英语": 62.5, "物理": 52.0, "生物": 44.0, "政治": 51.0, "历史": 45.5, "地理": 44.0 }, total: 496.0, classRank: 14, schoolRank: 89 },
+            { examId: "79479341", name: "余诗语", scores: { "语文": 94.0, "数学": 104.0, "英语": 72.0, "物理": 57.0, "生物": 35.0, "政治": 41.0, "历史": 48.0, "地理": 40.0 }, total: 491.0, classRank: 15, schoolRank: 95 },
+            { examId: "79484290", name: "卫可昕", scores: { "语文": 100.5, "数学": 101.0, "英语": 58.5, "物理": 53.0, "生物": 40.0, "政治": 47.0, "历史": 48.0, "地理": 40.0 }, total: 488.0, classRank: 16, schoolRank: 100 },
+            { examId: "79479338", name: "余文昊", scores: { "语文": 96.5, "数学": 92.0, "英语": 70.5, "物理": 62.0, "生物": 44.0, "政治": 41.0, "历史": 42.0, "地理": 40.0 }, total: 488.0, classRank: 16, schoolRank: 100 },
+            { examId: "79479344", name: "王钦", scores: { "语文": 90.5, "数学": 91.5, "英语": 78.5, "物理": 63.0, "生物": 40.0, "政治": 41.0, "历史": 39.5, "地理": 42.0 }, total: 486.0, classRank: 18, schoolRank: 104 },
+            { examId: "79484288", name: "杨子涵", scores: { "语文": 89.5, "数学": 104.0, "英语": 63.5, "物理": 46.0, "生物": 44.0, "政治": 50.0, "历史": 38.0, "地理": 48.0 }, total: 483.0, classRank: 19, schoolRank: 111 },
+            { examId: "79484284", name: "程鑫宇", scores: { "语文": 93.5, "数学": 88.0, "英语": 74.5, "物理": 53.0, "生物": 44.0, "政治": 46.0, "历史": 47.5, "地理": 35.0 }, total: 481.5, classRank: 20, schoolRank: 113 },
+            { examId: "79479345", name: "肖语彤", scores: { "语文": 89.5, "数学": 100.0, "英语": 65.0, "物理": 44.5, "生物": 43.0, "政治": 44.0, "历史": 47.0, "地理": 44.0 }, total: 477.0, classRank: 21, schoolRank: 120 },
+            { examId: "79484289", name: "伍思诚", scores: { "语文": 83.5, "数学": 103.0, "英语": 62.5, "物理": 50.0, "生物": 36.0, "政治": 50.0, "历史": 51.0, "地理": 40.0 }, total: 476.0, classRank: 22, schoolRank: 121 },
+            { examId: "79479337", name: "余思祺", scores: { "语文": 88.0, "数学": 103.0, "英语": 64.5, "物理": 50.0, "生物": 46.0, "政治": 46.0, "历史": 42.0, "地理": 35.0 }, total: 474.5, classRank: 23, schoolRank: 126 },
+            { examId: "79479333", name: "王悠", scores: { "语文": 95.5, "数学": 95.0, "英语": 62.5, "物理": 41.0, "生物": 44.0, "政治": 49.0, "历史": 47.5, "地理": 38.0 }, total: 472.5, classRank: 24, schoolRank: 129 },
+            { examId: "79484296", name: "杨紫芸", scores: { "语文": 102.5, "数学": 74.0, "英语": 58.5, "物理": 43.0, "生物": 42.0, "政治": 46.0, "历史": 55.5, "地理": 45.0 }, total: 466.5, classRank: 25, schoolRank: 134 },
+            { examId: "79484294", name: "王佳雯", scores: { "语文": 103.5, "数学": 85.0, "英语": 69.5, "物理": 53.0, "生物": 40.0, "政治": 44.0, "历史": 33.5, "地理": 36.0 }, total: 464.5, classRank: 26, schoolRank: 137 },
+            { examId: "79484297", name: "潘锦致", scores: { "语文": 82.5, "数学": 100.0, "英语": 50.5, "物理": 66.0, "生物": 36.0, "政治": 48.0, "历史": 40.0, "地理": 36.0 }, total: 459.0, classRank: 27, schoolRank: 138 },
+            { examId: "79479330", name: "周彤", scores: { "语文": 92.0, "数学": 84.0, "英语": 64.5, "物理": 46.0, "生物": 38.0, "政治": 48.0, "历史": 43.0, "地理": 42.0 }, total: 457.5, classRank: 28, schoolRank: 140 },
+            { examId: "79479339", name: "吕梓润", scores: { "语文": 87.0, "数学": 82.0, "英语": 71.0, "物理": 49.0, "生物": 44.0, "政治": 46.0, "历史": 35.0, "地理": 38.0 }, total: 452.0, classRank: 29, schoolRank: 145 },
+            { examId: "79484301", name: "杜梦瑶", scores: { "语文": 91.0, "数学": 87.5, "英语": 67.0, "物理": 39.0, "生物": 36.0, "政治": 45.0, "历史": 47.0, "地理": 38.0 }, total: 450.5, classRank: 30, schoolRank: 148 },
+            { examId: "79484293", name: "杜嘉祥", scores: { "语文": 87.0, "数学": 98.0, "英语": 48.0, "物理": 49.0, "生物": 42.0, "政治": 42.0, "历史": 40.0, "地理": 37.0 }, total: 443.0, classRank: 31, schoolRank: 159 },
+            { examId: "79484300", name: "余昕瑶", scores: { "语文": 94.5, "数学": 91.5, "英语": 57.5, "物理": 42.5, "生物": 40.0, "政治": 45.0, "历史": 34.5, "地理": 35.0 }, total: 440.5, classRank: 32, schoolRank: 162 },
+            { examId: "79484306", name: "徐诗思", scores: { "语文": 92.0, "数学": 61.0, "英语": 79.0, "物理": 56.0, "生物": 39.0, "政治": 33.0, "历史": 31.0, "地理": 48.0 }, total: 439.0, classRank: 33, schoolRank: 167 },
+            { examId: "79484292", name: "李航宇", scores: { "语文": 82.75, "数学": 66.0, "英语": 62.0, "物理": 55.0, "生物": 35.0, "政治": 48.0, "历史": 32.0, "地理": 38.0 }, total: 418.75, classRank: 34, schoolRank: 185 },
+            { examId: "79484303", name: "马琬琪", scores: { "语文": 90.0, "数学": 81.0, "英语": 49.5, "物理": 43.0, "生物": 32.0, "政治": 43.0, "历史": 37.0, "地理": 39.0 }, total: 414.5, classRank: 35, schoolRank: 193 },
+            { examId: "79484304", name: "余佑哲", scores: { "语文": 79.0, "数学": 65.0, "英语": 59.0, "物理": 55.0, "生物": 43.0, "政治": 40.0, "历史": 27.5, "地理": 41.0 }, total: 409.5, classRank: 36, schoolRank: 199 },
+            { examId: "79484308", name: "程佳城", scores: { "语文": 84.0, "数学": 84.0, "英语": 20.5, "物理": 50.0, "生物": 41.0, "政治": 47.0, "历史": 35.0, "地理": 46.0 }, total: 407.5, classRank: 37, schoolRank: 205 },
+            { examId: "79484298", name: "赵思宇", scores: { "语文": 88.0, "数学": 73.0, "英语": 51.0, "物理": 35.0, "生物": 32.0, "政治": 39.0, "历史": 41.0, "地理": 41.0 }, total: 400.0, classRank: 38, schoolRank: 219 },
+            { examId: "79484307", name: "王欣晨", scores: { "语文": 86.5, "数学": 70.5, "英语": 49.5, "物理": 43.0, "生物": 28.0, "政治": 38.0, "历史": 42.0, "地理": 36.0 }, total: 393.5, classRank: 39, schoolRank: 232 },
+            { examId: "79484299", name: "周梦缘", scores: { "语文": 91.5, "数学": 66.5, "英语": 54.0, "物理": 28.0, "生物": 32.0, "政治": 46.0, "历史": 35.0, "地理": 37.0 }, total: 390.0, classRank: 40, schoolRank: 235 },
+            { examId: "79484309", name: "余一航", scores: { "语文": 83.5, "数学": 50.0, "英语": 44.5, "物理": 55.0, "生物": 38.0, "政治": 40.0, "历史": 39.5, "地理": 38.0 }, total: 388.5, classRank: 41, schoolRank: 237 },
+            { examId: "79484305", name: "余怀轩", scores: { "语文": 94.0, "数学": 68.0, "英语": 45.0, "物理": 37.5, "生物": 39.0, "政治": 40.0, "历史": 34.0, "地理": 26.0 }, total: 383.5, classRank: 42, schoolRank: 244 },
+            { examId: "79484312", name: "杨可欣", scores: { "语文": 81.0, "数学": 58.0, "英语": 43.0, "物理": 32.0, "生物": 31.0, "政治": 45.0, "历史": 37.5, "地理": 36.0 }, total: 363.5, classRank: 43, schoolRank: 259 },
+            { examId: "79484283", name: "程依玲", scores: { "语文": 88.5, "数学": 51.0, "英语": 30.0, "物理": 36.0, "生物": 32.0, "政治": 44.0, "历史": 35.5, "地理": 38.0 }, total: 355.0, classRank: 44, schoolRank: 266 },
+            { examId: "79484302", name: "陈宇龙", scores: { "语文": 79.0, "数学": 47.0, "英语": 18.5, "物理": 30.0, "生物": 33.0, "政治": 43.0, "历史": 40.0, "地理": 40.0 }, total: 330.5, classRank: 45, schoolRank: 279 },
+            { examId: "79484295", name: "程翼", scores: { "语文": 76.0, "数学": 52.0, "英语": 27.0, "物理": 38.0, "生物": 28.0, "政治": 39.0, "历史": 26.0, "地理": 37.0 }, total: 323.0, classRank: 46, schoolRank: 281 },
+            { examId: "79479030", name: "黄想", scores: { "语文": 70.5, "数学": 63.0, "英语": 24.0, "物理": 19.0, "生物": 28.0, "政治": 37.0, "历史": 35.5, "地理": 24.0 }, total: 301.0, classRank: 47, schoolRank: 297 },
+            { examId: "79484291", name: "周伦", scores: { "语文": 62.0, "数学": 27.0, "英语": 48.0, "物理": 41.0, "生物": 33.0, "政治": 31.0, "历史": 22.5, "地理": 30.0 }, total: 294.5, classRank: 48, schoolRank: 305 },
+            { examId: "79484311", name: "袁雅涵", scores: { "语文": 82.0, "数学": 15.0, "英语": 57.5, "物理": 24.0, "生物": 20.0, "政治": 40.0, "历史": 28.0, "地理": 20.0 }, total: 286.5, classRank: 49, schoolRank: 310 },
+            { examId: "79479029", name: "张慧婷", scores: { "语文": 82.5, "数学": 32.0, "英语": 28.5, "物理": 22.0, "生物": 17.0, "政治": 37.0, "历史": 29.0, "地理": 31.0 }, total: 279.0, classRank: 50, schoolRank: 318 },
+            { examId: "79484310", name: "黄可欣", scores: { "语文": 73.0, "数学": 38.0, "英语": 22.5, "物理": 23.0, "生物": 20.0, "政治": 38.0, "历史": 17.0, "地理": 11.0 }, total: 242.5, classRank: 51, schoolRank: 340 },
+            { examId: "79479031", name: "彭奕涵", scores: { "语文": 66.5, "数学": 36.0, "英语": 18.0, "物理": 6.0, "生物": 9.0, "政治": 26.0, "历史": 16.0, "地理": 24.0 }, total: 201.5, classRank: 52, schoolRank: 366 }
+        ];
+
+        // 获取DOM元素
+        const examIdInput = document.getElementById('examIdInput');
+        const queryBtn = document.getElementById('queryBtn');
+        const errorMessage = document.getElementById('errorMessage');
+        const errorText = document.getElementById('errorText');
+        const resultSection = document.getElementById('resultSection');
+        
+        // 查询功能
+        function queryStudent() {
+            const examId = examIdInput.value.trim();
+            
+            // 验证输入
+            if (!examId) {
+                showError("请输入准考证号");
+                return;
+            }
+            
+            if (examId.length !== 8) {
+                showError("准考证号应为8位数字");
+                return;
+            }
+            
+            // 查找学生
+            const student = studentsData.find(s => s.examId === examId);
+            
+            if (!student) {
+                showError("未找到该准考证号对应的学生，请检查准考证号是否正确");
+                return;
+            }
+            
+            // 显示结果
+            displayStudentResult(student);
+        }
+        
+        // 显示错误信息
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessage.style.display = 'block';
+            resultSection.style.display = 'none';
+            
+            // 3秒后自动隐藏错误信息
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        // 显示学生成绩结果
+        function displayStudentResult(student) {
+            // 隐藏错误信息
+            errorMessage.style.display = 'none';
+            
+            // 更新学生基本信息
+            document.getElementById('studentName').textContent = student.name;
+            document.getElementById('examIdDisplay').textContent = student.examId;
+            document.getElementById('classRank').textContent = student.classRank;
+            document.getElementById('schoolRank').textContent = student.schoolRank;
+            document.getElementById('totalScore').textContent = student.total;
+            document.getElementById('subjectCount').textContent = Object.keys(student.scores).length;
+            
+            // 计算最高分和平均分
+            const scores = Object.values(student.scores);
+            const maxScore = Math.max(...scores);
+            const avgScore = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+            
+            // 找出最高分科目
+            let maxSubject = '';
+            for (const [subject, score] of Object.entries(student.scores)) {
+                if (score === maxScore) {
+                    maxSubject = subject;
+                    break;
+                }
+            }
+            
+            document.getElementById('highestScore').textContent = maxScore;
+            document.getElementById('averageScore').textContent = avgScore;
+            
+            // 生成各科成绩卡片
+            const scoresGrid = document.getElementById('scoresGrid');
+            scoresGrid.innerHTML = '';
+            
+            // 找出最高分和最低分
+            const minScore = Math.min(...scores);
+            
+            for (const [subject, score] of Object.entries(student.scores)) {
+                const scoreCard = document.createElement('div');
+                scoreCard.className = 'score-card';
+                
+                // 判断是否为最高分或最低分科目
+                if (score === maxScore) {
+                    scoreCard.classList.add('top-subject');
+                } else if (score === minScore) {
+                    scoreCard.classList.add('low-subject');
+                }
+                
+                // 成绩等级评定
+                let grade = '';
+                if (score >= 90) grade = '优秀';
+                else if (score >= 80) grade = '良好';
+                else if (score >= 60) grade = '及格';
+                else grade = '需努力';
+                
+                scoreCard.innerHTML = `
+                    <div class="subject-name">${subject}</div>
+                    <div class="score-value">${score}</div>
+                    <div class="score-grade">${grade}</div>
+                `;
+                
+                scoresGrid.appendChild(scoreCard);
+            }
+            
+            // 显示结果区域
+            resultSection.style.display = 'block';
+            
+            // 滚动到结果区域
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        // 添加示例准考证号到输入框作为提示
+        function addExampleExamId() {
+            examIdInput.placeholder = `请输入8位准考证号，如：${studentsData[0].examId}`;
+        }
+        
+        // 事件监听
+        queryBtn.addEventListener('click', queryStudent);
+        
+        // 支持按Enter键查询
+        examIdInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                queryStudent();
+            }
+        });
+        
+        // 页面加载时添加示例准考证号
+        window.addEventListener('DOMContentLoaded', addExampleExamId);
+        
+        // 初始显示第一个学生的成绩作为示例
+        window.addEventListener('load', () => {
+            // 可以取消下面这行注释，在页面加载时自动显示第一个学生的成绩作为示例
+            // displayStudentResult(studentsData[0]);
+        });
+    </script>
+</body>
+</html>
